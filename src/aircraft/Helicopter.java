@@ -1,49 +1,35 @@
 package aircraft;
 
-import weather.Coordinates;
+import exceptions.UnknownWeatherException;
 
-public class Helicopter extends Aircraft{
-    public Helicopter(long id, String name, Coordinates coordinates) {
-        super(id, name, coordinates);
+public class Helicopter extends Aircraft {
+
+    public Helicopter(long p_id, String p_name, Coordinates p_coordinate) {
+        super(p_id, p_name, p_coordinate);
     }
+
     @Override
     public void updateConditions() {
         String weather = weatherTower.getWeather(coordinates);
-        int lon = coordinates.getLongitude();
-        int lat = coordinates.getLatitude();
-        int height = coordinates.getHeight();
-        String message;
-
         switch (weather) {
-            case "SUN":
-                lon += 10;
-                height = Math.min(height + 2, 100);
-                message = "This is hot.";
-                break;
-            case "RAIN":
-                lon += 5;
-                message = "I'm wet! Good thing I waterproofed.";
-                break;
-            case "FOG":
-                lon += 1;
-                message = "I can barely see anything!";
-                break;
-            case "SNOW":
-                height = Math.max(height - 12, 0);
-                message = "My rotor is going to freeze!";
-                break;
-            default:
-                message = "Weather unknown.";
+            case "SUN" -> {
+                move(10, 0, 2);
+                say("This is hot.");
+            }
+            case "RAIN" -> {
+                move(5, 0, 0);
+                say("Free car wash for my rotor blades!");
+            }
+            case "FOG" -> {
+                move(1, 0, 0);
+                say("Can't see a thing. Hope that's a cloud and not a mountain.");
+            }
+            case "SNOW" -> {
+                move(0, 0, -12);
+                say("My rotor is going to freeze!");
+            }
+            default -> throw new UnknownWeatherException(weather);
         }
-
-
-        coordinates = new Coordinates(lon, lat, height);
-
-        System.out.println(this + ": " + message);
-
-        if (height == 0) {
-            System.out.println(this + " landing.");
-            weatherTower.unregister(this);
-        }
+        landIfOnGround();
     }
 }

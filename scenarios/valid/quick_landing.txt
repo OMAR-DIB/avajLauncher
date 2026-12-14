@@ -1,0 +1,5 @@
+5
+Balloon B1 1 1 3
+Helicopter H1 2 2 5
+JetPlane J1 3 3 4
+Balloon B2 4 4 1

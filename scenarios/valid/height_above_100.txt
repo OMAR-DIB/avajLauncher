@@ -1,0 +1,4 @@
+8
+JetPlane J1 10 10 768
+Helicopter H1 20 20 150
+Balloon B1 30 30 100

@@ -1,50 +1,35 @@
 package aircraft;
 
-import weather.Coordinates;
+import exceptions.UnknownWeatherException;
 
-public class Balloon extends Aircraft{
+public class Balloon extends Aircraft {
 
-    public Balloon(long id, String name, Coordinates coordinates) {
-        super(id, name, coordinates);
+    public Balloon(long p_id, String p_name, Coordinates p_coordinate) {
+        super(p_id, p_name, p_coordinate);
     }
+
     @Override
     public void updateConditions() {
         String weather = weatherTower.getWeather(coordinates);
-        int lon = coordinates.getLongitude();
-        int lat = coordinates.getLatitude();
-        int height = coordinates.getHeight();
-        String message;
-
         switch (weather) {
-            case "SUN":
-                lon += 2;
-                height = Math.min(height + 4, 100);
-                message = "Let's enjoy the good weather and take some pics.";
-                break;
-            case "RAIN":
-                height = Math.max(height - 5, 0);
-                message = "Damn you rain! You messed up my balloon.";
-                break;
-            case "FOG":
-                height = Math.max(height - 3, 0);
-                message = "Can't see a thing in this fog!";
-                break;
-            case "SNOW":
-                height = Math.max(height - 15, 0);
-                message = "It's snowing. We're gonna crash.";
-                break;
-            default:
-                message = "Weather unknown.";
+            case "SUN" -> {
+                move(2, 0, 4);
+                say("Let's enjoy the good weather and take some pics.");
+            }
+            case "RAIN" -> {
+                move(0, 0, -5);
+                say("Damn you rain! You messed up my balloon.");
+            }
+            case "FOG" -> {
+                move(0, 0, -3);
+                say("Who turned off the lights? I can't even see my own basket!");
+            }
+            case "SNOW" -> {
+                move(0, 0, -15);
+                say("It's snowing. We're gonna crash.");
+            }
+            default -> throw new UnknownWeatherException(weather);
         }
-
-
-        coordinates = new Coordinates(lon, lat, height);
-
-        System.out.println(this + ": " + message);
-
-        if (height == 0) {
-            System.out.println(this + " landing.");
-            weatherTower.unregister(this);
-        }
+        landIfOnGround();
     }
 }
